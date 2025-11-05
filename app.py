@@ -1,46 +1,33 @@
 import streamlit as st
 import discord
-from bot import bot
-import os
-import threading
+from bot_main import bot
 import asyncio
 
-# ========= CONFIGURAÇÕES =========
 st.set_page_config(page_title="Painel do Bot", page_icon="💬", layout="centered")
 st.title("💬 Painel de Mensagens do Bot Discord")
 
-# Pega o canal padrão da variável de ambiente
-DEFAULT_CHANNEL_ID = os.getenv("DISCORD_CHANNEL_ID")
-
 # Campos de entrada
 title = st.text_input("📝 Título do Embed", "Mensagem do Servidor")
-description = st.text_area("💭 Descrição do Embed", "Digite aqui o conteúdo da mensagem...")
+description = st.text_area("💭 Descrição do Embed", "Digite aqui...")
 color = st.color_picker("🎨 Cor do Embed", "#7289da")
 image_url = st.text_input("🖼️ URL da Imagem (opcional)", "")
+channel_id = st.text_input("📢 ID do canal do Discord")
 
-# Botão para enviar
 if st.button("🚀 Enviar Mensagem"):
-    if not DEFAULT_CHANNEL_ID:
-        st.error("❌ Canal padrão não definido!")
+    if not channel_id:
+        st.error("Por favor, insira o ID do canal!")
     else:
         try:
-            embed = discord.Embed(
-                title=title,
-                description=description,
-                color=int(color[1:], 16)
-            )
+            embed = discord.Embed(title=title, description=description, color=int(color[1:], 16))
             if image_url:
                 embed.set_image(url=image_url)
-
-            # Usa run_coroutine_threadsafe para não travar o Streamlit
-            loop = asyncio.get_event_loop()
-            channel = bot.get_channel(int(DEFAULT_CHANNEL_ID))
+            loop = bot.loop
+            channel = bot.get_channel(int(channel_id))
             if channel:
                 future = asyncio.run_coroutine_threadsafe(channel.send(embed=embed), loop)
-                future.result()  # espera enviar a mensagem
+                future.result()
                 st.success("✅ Mensagem enviada com sucesso!")
             else:
                 st.error("❌ Canal não encontrado ou bot não está pronto!")
-
         except Exception as e:
             st.error(f"❌ Erro ao enviar: {e}")

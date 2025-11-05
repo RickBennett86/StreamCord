@@ -1,4 +1,6 @@
 discord.py
 wikipedia
+flask
+aiohttp
 streamlit
-python-dotenv
+threading

@@ -1,17 +1,5 @@
 services:
   - type: web
-    name: discord-bot-panel
-    env: python
-    plan: free
-    buildCommand: "pip install -r requirements.txt"
-    startCommand: "streamlit run app.py --server.port $PORT --server.address 0.0.0.0"
-    envVars:
-      - key: DISCORD_TOKEN
-        sync: false
-      - key: DISCORD_CHANNEL_ID
-        sync: false
-
-  - type: web  # ou background worker
     name: discord-bot
     env: python
     plan: free
