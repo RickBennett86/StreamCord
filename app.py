@@ -44,14 +44,3 @@ if st.button("🚀 Enviar Mensagem"):
 
         except Exception as e:
             st.error(f"❌ Erro ao enviar: {e}")
-
-# ========== MANTER O BOT RODANDO ==========
-
-def start_bot():
-    # Cria um loop assíncrono exclusivo para o bot
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    loop.run_until_complete(bot.start(os.getenv("DISCORD_TOKEN")))
-
-# Roda o bot em background
-threading.Thread(target=start_bot, daemon=True).start()

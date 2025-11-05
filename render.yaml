@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: discord-bot-streamlit
+    name: discord-bot-panel
     env: python
     plan: free
     buildCommand: "pip install -r requirements.txt"
@@ -9,4 +9,14 @@ services:
       - key: DISCORD_TOKEN
         sync: false
       - key: DISCORD_CHANNEL_ID
+        sync: false
+
+  - type: web  # ou background worker
+    name: discord-bot
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python bot_main.py"
+    envVars:
+      - key: DISCORD_TOKEN
         sync: false
