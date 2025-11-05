@@ -9,20 +9,27 @@ import asyncio
 st.set_page_config(page_title="Painel do Bot", page_icon="💬", layout="centered")
 st.title("💬 Painel de Mensagens do Bot Discord")
 
+# Pega o canal padrão da variável de ambiente
+DEFAULT_CHANNEL_ID = os.getenv("DISCORD_CHANNEL_ID")
+channel_id = DEFAULT_CHANNEL_ID
+
 # Campos de entrada
 title = st.text_input("📝 Título do Embed", "Mensagem do Servidor")
 description = st.text_area("💭 Descrição do Embed", "Digite aqui o conteúdo da mensagem...")
 color = st.color_picker("🎨 Cor do Embed", "#7289da")
 image_url = st.text_input("🖼️ URL da Imagem (opcional)", "")
-channel_id = st.text_input("📢 ID do canal do Discord para enviar")
 
 # Botão para enviar
 if st.button("🚀 Enviar Mensagem"):
     if not channel_id:
-        st.error("Por favor, insira o ID do canal!")
+        st.error("❌ Canal padrão não definido!")
     else:
         try:
-            embed = discord.Embed(title=title, description=description, color=int(color[1:], 16))
+            embed = discord.Embed(
+                title=title,
+                description=description,
+                color=int(color[1:], 16)
+            )
             if image_url:
                 embed.set_image(url=image_url)
 
