@@ -2,11 +2,11 @@ from datetime import datetime, timedelta, timezone
 import discord
 from discord.ext import commands, tasks
 import os
-from dotenv import load_dotenv
 import wikipedia
+from flask import Flask
+import threading
 
-# ========= CARREGA VARIÁVEIS DE AMBIENTE =========
-load_dotenv()  # Apenas para testes locais, no Render não precisa
+# ========= VARIÁVEL DE AMBIENTE =========
 TOKEN = os.getenv("DISCORD_TOKEN")
 
 # ========= CONFIGURAÇÕES DO BOT =========
@@ -24,8 +24,7 @@ last_activity = {}
 @bot.event
 async def on_ready():
     print(f"✅ Bot conectado como {bot.user}")
-    await bot.change_presence(activity=discord.Game(name=" 👠 Administrando o glamour da Mansão das Coelhinhas ✨ "))
-
+    await bot.change_presence(activity=discord.Game(name="👠 Administrando o glamour da Mansão das Coelhinhas ✨"))
     if not check_inactive_members.is_running():
         check_inactive_members.start()
         print("🕒 Loop de verificação de inatividade iniciado!")
@@ -34,11 +33,10 @@ async def on_ready():
 async def on_message(message):
     if message.author.bot:
         return
-
     last_activity[message.author.id] = datetime.now(timezone.utc)
     await bot.process_commands(message)
 
-# ========= TAREFA DE VERIFICAÇÃO =========
+# ========= TAREFA DE INATIVIDADE =========
 @tasks.loop(hours=1)
 async def check_inactive_members():
     now = datetime.now(timezone.utc)
@@ -48,62 +46,50 @@ async def check_inactive_members():
         for member in guild.members:
             if member.bot:
                 continue
-
             last_active = last_activity.get(member.id)
             if not last_active:
                 continue
-
             if (now - last_active) > inactivity_limit:
                 try:
                     dm = await member.create_dm()
                     embed = discord.Embed(
-                        title="💬 Sentimos sua falta no servidor!",
+                        title="🌸 Olá, Coelhinha! Sentimos sua falta!",
                         description=(
-                            f"Olá, **{member.name}**! 👋\n\n"
-                            "Percebemos que você anda um pouco sumido ultimamente 😅\n"
-                            f"O pessoal do **{guild.name}** sente sua falta!\n\n"
-                            "✨ Venha conversar, participar das discussões e se divertir com a gente!\n"
-                            "Sempre tem algo novo acontecendo por lá 😄"
+                            f"Olá, **{member.name}**! 🐰💖\n\n"
+                            "A **Mansão das Coelhinhas** não é a mesma sem você 😢\n"
+                            "Volte para bater papo, rir e se divertir com a gente!\n"
+                            "Tem muita fofura e novidades esperando por você ✨"
                         ),
-                        color=discord.Color.blurple()
+                        color=discord.Color.from_rgb(255, 192, 203)
                     )
-                    embed.set_image(url="https://media.tenor.com/RZ2bT2Zt5x4AAAAC/waving-hi.gif")
-                    embed.set_footer(text="Sua presença faz o servidor mais divertido 💜")
+                    embed.set_image(url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif")
+                    embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
                     await dm.send(embed=embed)
                     print(f"📨 Enviado convite de retorno para {member.name}")
                 except discord.Forbidden:
                     print(f"❌ Não consegui enviar DM para {member.name} (mensagens bloqueadas).")
 
 # ========= COMANDOS =========
-@bot.command(name="mensagem")
-async def mensagem(ctx):
-    embed = discord.Embed(
-        title="💬 Mensagem personalizada!",
-        description="Este é um exemplo de **mensagem com Embed**!\n\nVocê pode adicionar **texto, imagens e GIFs**.",
-        color=discord.Color.blue()
-    )
-    embed.set_image(url="https://media.tenor.com/bCfpwMjfAi0AAAAC/cat-typing.gif")
-    embed.set_footer(text=f"Enviado por {ctx.author}", icon_url=ctx.author.avatar.url)
-    await ctx.send(embed=embed)
-
 @bot.command(name="testar_dm")
 async def testar_dm(ctx, member: discord.Member):
+    """Envia DM de teste para o membro"""
     dm = await member.create_dm()
     embed = discord.Embed(
-        title="💬 Teste de mensagem privada!",
+        title="🌸 Olá, Coelhinha! Sentimos sua falta!",
         description=(
-            f"Oi, **{member.name}**! 👋\n\n"
-            "Esta é uma **mensagem de teste** enviada pelo bot.\n"
-            "Se você recebeu, significa que o envio de DM está funcionando ✅"
+            f"Olá, **{member.name}**! 🐰💖\n\n"
+            "A **Mansão das Coelhinhas** não é a mesma sem você 😢\n"
+            "Volte para bater papo, rir e se divertir com a gente!\n"
+            "Tem muita fofura e novidades esperando por você ✨"
         ),
-        color=discord.Color.green()
+        color=discord.Color.from_rgb(255, 192, 203)
     )
-    embed.set_image(url="https://media.tenor.com/bCfpwMjfAi0AAAAC/cat-typing.gif")
-    embed.set_footer(text="Teste de mensagem privada concluído com sucesso 🧩")
+    embed.set_image(url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif")
+    embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
     await dm.send(embed=embed)
     await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
 
-# ========= COMANDO WIKIPÉDIA =========
+# Wikipédia
 wikipedia.set_lang("pt")
 
 @bot.command(name="wiki")
@@ -126,7 +112,7 @@ async def wiki(ctx, *, termo: str):
     except Exception as err:
         await ctx.send(f"⚠️ Ocorreu um erro ao pesquisar: {err}")
 
-# ========= MODERAÇÃO =========
+# Moderação
 @bot.command(name="clear")
 @commands.has_permissions(manage_messages=True)
 async def clear(ctx, amount: int = 5):
@@ -156,6 +142,18 @@ async def on_command_error(ctx, error):
         return
     else:
         await ctx.send(f"❌ Ocorreu um erro: {error}")
+
+# ========= SERVIDOR WEB PARA UPTIME =========
+app = Flask("")
+
+@app.route("/")
+def home():
+    return "Bot online ✅"
+
+def run():
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+
+threading.Thread(target=run).start()
 
 # ========= INICIAR =========
 if __name__ == "__main__":

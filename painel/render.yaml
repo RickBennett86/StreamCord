@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: painel-bot
+    env: python
+    buildCommand: ""
+    startCommand: streamlit run app.py --server.port $PORT
+    envVars:
+      - key: DISCORD_TOKEN
+        fromDatabase: true
