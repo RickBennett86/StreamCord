@@ -1,3 +1,4 @@
-discord.py==2.3.2
-streamlit==1.39.0
+discord.py
 wikipedia
+streamlit
+python-dotenv

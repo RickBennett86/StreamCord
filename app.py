@@ -1,14 +1,12 @@
 import streamlit as st
 import discord
-from discord.ext import commands
-import asyncio
-import threading
-from bot import bot  # importa seu bot configurado
+from bot import bot
 import os
+import threading
+import asyncio
 
 # ========= CONFIGURAÇÕES =========
 st.set_page_config(page_title="Painel do Bot", page_icon="💬", layout="centered")
-
 st.title("💬 Painel de Mensagens do Bot Discord")
 
 # Campos de entrada
@@ -28,19 +26,22 @@ if st.button("🚀 Enviar Mensagem"):
             if image_url:
                 embed.set_image(url=image_url)
 
-            async def send_embed():
-                await bot.wait_until_ready()
-                channel = bot.get_channel(int(channel_id))
-                await channel.send(embed=embed)
-
-            asyncio.run(send_embed())
-            st.success("✅ Mensagem enviada com sucesso!")
+            # Usa run_coroutine_threadsafe para não travar o Streamlit
+            loop = bot.loop
+            channel = bot.get_channel(int(channel_id))
+            if channel:
+                future = asyncio.run_coroutine_threadsafe(channel.send(embed=embed), loop)
+                future.result()  # espera enviar a mensagem
+                st.success("✅ Mensagem enviada com sucesso!")
+            else:
+                st.error("❌ Canal não encontrado ou bot não está pronto!")
 
         except Exception as e:
             st.error(f"❌ Erro ao enviar: {e}")
 
 # ========== MANTER O BOT RODANDO ==========
-def run_bot():
-    asyncio.run(bot.start(os.getenv("DISCORD_TOKEN")))
+def start_bot():
+    bot.run(os.getenv("DISCORD_TOKEN"))
 
-threading.Thread(target=run_bot, daemon=True).start()
+# Rodar o bot em background
+threading.Thread(target=start_bot, daemon=True).start()

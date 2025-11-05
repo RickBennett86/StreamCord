@@ -1,11 +1,15 @@
 from datetime import datetime, timedelta, timezone
 import discord
 from discord.ext import commands, tasks
+import os
+from dotenv import load_dotenv
+import wikipedia
 
+# ========= CARREGA VARIÁVEIS DE AMBIENTE =========
+load_dotenv()  # Apenas para testes locais, no Render não precisa
+TOKEN = os.getenv("DISCORD_TOKEN")
 
-# ========== CONFIGURAÇÕES ==========
-TOKEN = "TOKEN_DO_SEU_BOT_AQUI"
-
+# ========= CONFIGURAÇÕES DO BOT =========
 intents = discord.Intents.default()
 intents.message_content = True
 intents.guilds = True
@@ -16,13 +20,12 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 # Dicionário que guarda a última vez que cada usuário falou
 last_activity = {}
 
-# ========== EVENTOS ==========
+# ========= EVENTOS =========
 @bot.event
 async def on_ready():
     print(f"✅ Bot conectado como {bot.user}")
     await bot.change_presence(activity=discord.Game(name=" 👠 Administrando o glamour da Mansão das Coelhinhas ✨ "))
 
-    # Inicia a verificação de inatividade se ainda não estiver rodando
     if not check_inactive_members.is_running():
         check_inactive_members.start()
         print("🕒 Loop de verificação de inatividade iniciado!")
@@ -35,11 +38,11 @@ async def on_message(message):
     last_activity[message.author.id] = datetime.now(timezone.utc)
     await bot.process_commands(message)
 
-# ========== TAREFA DE VERIFICAÇÃO ==========
+# ========= TAREFA DE VERIFICAÇÃO =========
 @tasks.loop(hours=1)
 async def check_inactive_members():
     now = datetime.now(timezone.utc)
-    inactivity_limit = timedelta(days=3)  # 3 dias sem falar
+    inactivity_limit = timedelta(days=3)
 
     for guild in bot.guilds:
         for member in guild.members:
@@ -47,14 +50,12 @@ async def check_inactive_members():
                 continue
 
             last_active = last_activity.get(member.id)
-
             if not last_active:
-                continue  # ignora quem nunca mandou mensagem
+                continue
 
             if (now - last_active) > inactivity_limit:
                 try:
                     dm = await member.create_dm()
-
                     embed = discord.Embed(
                         title="💬 Sentimos sua falta no servidor!",
                         description=(
@@ -66,17 +67,14 @@ async def check_inactive_members():
                         ),
                         color=discord.Color.blurple()
                     )
-
                     embed.set_image(url="https://media.tenor.com/RZ2bT2Zt5x4AAAAC/waving-hi.gif")
                     embed.set_footer(text="Sua presença faz o servidor mais divertido 💜")
-
                     await dm.send(embed=embed)
                     print(f"📨 Enviado convite de retorno para {member.name}")
-
                 except discord.Forbidden:
                     print(f"❌ Não consegui enviar DM para {member.name} (mensagens bloqueadas).")
 
-# ========== COMANDOS ==========
+# ========= COMANDOS =========
 @bot.command(name="mensagem")
 async def mensagem(ctx):
     embed = discord.Embed(
@@ -91,7 +89,6 @@ async def mensagem(ctx):
 @bot.command(name="testar_dm")
 async def testar_dm(ctx, member: discord.Member):
     dm = await member.create_dm()
-
     embed = discord.Embed(
         title="💬 Teste de mensagem privada!",
         description=(
@@ -103,22 +100,17 @@ async def testar_dm(ctx, member: discord.Member):
     )
     embed.set_image(url="https://media.tenor.com/bCfpwMjfAi0AAAAC/cat-typing.gif")
     embed.set_footer(text="Teste de mensagem privada concluído com sucesso 🧩")
-
     await dm.send(embed=embed)
     await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
 
-import wikipedia
-
-# Define o idioma padrão das buscas (pt para português)
+# ========= COMANDO WIKIPÉDIA =========
 wikipedia.set_lang("pt")
 
 @bot.command(name="wiki")
 async def wiki(ctx, *, termo: str):
-    """Pesquisa um termo na Wikipédia e envia um resumo"""
     try:
         resumo = wikipedia.summary(termo, sentences=3)
         pagina = wikipedia.page(termo)
-        
         embed = discord.Embed(
             title=f"📘 Resultado da Wikipédia: {pagina.title}",
             description=resumo,
@@ -126,9 +118,7 @@ async def wiki(ctx, *, termo: str):
         )
         embed.add_field(name="🔗 Leia mais:", value=pagina.url, inline=False)
         embed.set_footer(text="Fonte: Wikipédia", icon_url="https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png")
-
         await ctx.send(embed=embed)
-
     except wikipedia.exceptions.DisambiguationError as e:
         await ctx.send(f"⚠️ O termo **{termo}** é ambíguo. Tente ser mais específico!\nExemplos: {', '.join(e.options[:5])}")
     except wikipedia.exceptions.PageError:
@@ -136,7 +126,7 @@ async def wiki(ctx, *, termo: str):
     except Exception as err:
         await ctx.send(f"⚠️ Ocorreu um erro ao pesquisar: {err}")
 
-# ========== MODERAÇÃO ==========
+# ========= MODERAÇÃO =========
 @bot.command(name="clear")
 @commands.has_permissions(manage_messages=True)
 async def clear(ctx, amount: int = 5):
@@ -155,7 +145,7 @@ async def ban(ctx, member: discord.Member, *, reason=None):
     await member.ban(reason=reason)
     await ctx.send(f"🔨 {member.mention} foi banido! Motivo: {reason or 'não especificado'}")
 
-# ========== ERROS ==========
+# ========= TRATAMENTO DE ERROS =========
 @bot.event
 async def on_command_error(ctx, error):
     if isinstance(error, commands.MissingPermissions):
@@ -163,11 +153,10 @@ async def on_command_error(ctx, error):
     elif isinstance(error, commands.MissingRequiredArgument):
         await ctx.send("⚠️ Faltando argumento no comando.")
     elif isinstance(error, commands.CommandNotFound):
-        return  # ignora comandos inválidos
+        return
     else:
         await ctx.send(f"❌ Ocorreu um erro: {error}")
 
-# ========== INICIAR ==========
+# ========= INICIAR =========
 if __name__ == "__main__":
     bot.run(TOKEN)
-
