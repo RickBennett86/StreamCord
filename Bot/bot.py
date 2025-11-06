@@ -101,7 +101,7 @@ async def testar_dm(ctx, member: discord.Member):
             ),
             color=discord.Color.from_rgb(255, 192, 203)
         )
-        embed.set_image(url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif")
+        embed.set_image(url="https://c.tenor.com/xH5-4j7nLh8AAAAd/tenor.gif")
         embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
         await dm.send(embed=embed)
         await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
