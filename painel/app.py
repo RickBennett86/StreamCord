@@ -16,7 +16,7 @@ title = st.text_input("📝 Título do Embed", "Mensagem do Servidor")
 description = st.text_area("💭 Descrição do Embed", "Digite aqui...")
 color = st.color_picker("🎨 Cor do Embed", "#7289da")
 image_url = st.text_input("🖼️ URL da Imagem (opcional)", "")
-channel_id = st.text_input("📢 ID do canal do Discord")
+webhook_url = st.text_input("📢  Webhook do canal do Discord")
 
 # ========== Inicializa o bot ========== #
 intents = discord.Intents.default()
