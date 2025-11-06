@@ -24,6 +24,7 @@ last_activity = {}
 @bot.event
 async def on_ready():
     print(f"✅ Bot conectado como {bot.user}")
+    print("📡 Intents de message_content:", intents.message_content)
     await bot.change_presence(activity=discord.Game(name="👠 Administrando o glamour da Mansão das Coelhinhas ✨"))
     if not check_inactive_members.is_running():
         check_inactive_members.start()
@@ -33,7 +34,13 @@ async def on_ready():
 async def on_message(message):
     if message.author.bot:
         return
-    last_activity[message.author.id] = datetime.now(timezone.utc)
+    # Log para depuração
+    print(f"💬 Mensagem recebida de {message.author}: {message.content}")
+    try:
+        last_activity[message.author.id] = datetime.now(timezone.utc)
+    except Exception as e:
+        print(f"⚠️ Erro ao registrar atividade: {e}")
+    # MUITO IMPORTANTE: processar comandos
     await bot.process_commands(message)
 
 # ========= TAREFA DE INATIVIDADE =========
@@ -68,32 +75,46 @@ async def check_inactive_members():
                     print(f"📨 Enviado convite de retorno para {member.name}")
                 except discord.Forbidden:
                     print(f"❌ Não consegui enviar DM para {member.name} (mensagens bloqueadas).")
+                except Exception as e:
+                    print(f"⚠️ Erro ao enviar DM para {member.name}: {e}")
 
 # ========= COMANDOS =========
+@bot.command(name="ping")
+async def ping(ctx):
+    """Comando de teste"""
+    print("🏓 Comando !ping recebido")
+    await ctx.send("🏓 Pong!")
+
 @bot.command(name="testar_dm")
 async def testar_dm(ctx, member: discord.Member):
     """Envia DM de teste para o membro"""
-    dm = await member.create_dm()
-    embed = discord.Embed(
-        title="🌸 Olá, Coelhinha! Sentimos sua falta!",
-        description=(
-            f"Olá, **{member.name}**! 🐰💖\n\n"
-            "A **Mansão das Coelhinhas** não é a mesma sem você 😢\n"
-            "Volte para bater papo, rir e se divertir com a gente!\n"
-            "Tem muita fofura e novidades esperando por você ✨"
-        ),
-        color=discord.Color.from_rgb(255, 192, 203)
-    )
-    embed.set_image(url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif")
-    embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
-    await dm.send(embed=embed)
-    await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
+    print(f"✉️ Comando !testar_dm executado para {member}")
+    try:
+        dm = await member.create_dm()
+        embed = discord.Embed(
+            title="🌸 Olá, Coelhinha! Sentimos sua falta!",
+            description=(
+                f"Olá, **{member.name}**! 🐰💖\n\n"
+                "A **Mansão das Coelhinhas** não é a mesma sem você 😢\n"
+                "Volte para bater papo, rir e se divertir com a gente!\n"
+                "Tem muita fofura e novidades esperando por você ✨"
+            ),
+            color=discord.Color.from_rgb(255, 192, 203)
+        )
+        embed.set_image(url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif")
+        embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
+        await dm.send(embed=embed)
+        await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
+    except Exception as e:
+        print(f"⚠️ Erro no comando !testar_dm: {e}")
+        await ctx.send(f"❌ Ocorreu um erro ao enviar a DM: {e}")
 
 # Wikipédia
 wikipedia.set_lang("pt")
 
 @bot.command(name="wiki")
 async def wiki(ctx, *, termo: str):
+    print(f"🔎 Comando !wiki executado para termo: {termo}")
     try:
         resumo = wikipedia.summary(termo, sentences=3)
         pagina = wikipedia.page(termo)
@@ -110,30 +131,35 @@ async def wiki(ctx, *, termo: str):
     except wikipedia.exceptions.PageError:
         await ctx.send(f"❌ Não encontrei resultados para **{termo}**.")
     except Exception as err:
+        print(f"⚠️ Erro no comando !wiki: {err}")
         await ctx.send(f"⚠️ Ocorreu um erro ao pesquisar: {err}")
 
 # Moderação
 @bot.command(name="clear")
 @commands.has_permissions(manage_messages=True)
 async def clear(ctx, amount: int = 5):
+    print(f"🧹 Comando !clear chamado com {amount}")
     await ctx.channel.purge(limit=amount + 1)
     await ctx.send(f"🧹 {amount} mensagens foram apagadas!", delete_after=5)
 
 @bot.command(name="kick")
 @commands.has_permissions(kick_members=True)
 async def kick(ctx, member: discord.Member, *, reason=None):
+    print(f"👢 Comando !kick usado em {member}")
     await member.kick(reason=reason)
     await ctx.send(f"👢 {member.mention} foi expulso! Motivo: {reason or 'não especificado'}")
 
 @bot.command(name="ban")
 @commands.has_permissions(ban_members=True)
 async def ban(ctx, member: discord.Member, *, reason=None):
+    print(f"🔨 Comando !ban usado em {member}")
     await member.ban(reason=reason)
     await ctx.send(f"🔨 {member.mention} foi banido! Motivo: {reason or 'não especificado'}")
 
 # ========= TRATAMENTO DE ERROS =========
 @bot.event
 async def on_command_error(ctx, error):
+    print(f"❌ Erro detectado: {error}")
     if isinstance(error, commands.MissingPermissions):
         await ctx.send("🚫 Você não tem permissão para usar este comando.")
     elif isinstance(error, commands.MissingRequiredArgument):
@@ -157,4 +183,7 @@ threading.Thread(target=run).start()
 
 # ========= INICIAR =========
 if __name__ == "__main__":
-    bot.run(TOKEN)
+    if not TOKEN:
+        print("❌ ERRO: Variável DISCORD_TOKEN não encontrada.")
+    else:
+        bot.run(TOKEN)
