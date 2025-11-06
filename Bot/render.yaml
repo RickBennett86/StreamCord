@@ -1,9 +1,11 @@
 services:
   - type: web
-    name: bot-discord
+    name: discord-bot
     env: python
-    buildCommand: ""
+    region: oregon
+    buildCommand: pip install -r requirements.txt
     startCommand: python bot.py
+    plan: free
     envVars:
       - key: DISCORD_TOKEN
-        fromDatabase: true
+        sync: false

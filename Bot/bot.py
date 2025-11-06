@@ -5,6 +5,7 @@ import os
 import wikipedia
 from flask import Flask
 import threading
+import traceback
 
 # ========= VARIÁVEL DE AMBIENTE =========
 TOKEN = os.getenv("DISCORD_TOKEN")
@@ -24,30 +25,39 @@ last_activity = {}
 @bot.event
 async def on_ready():
     print(f"✅ Bot conectado como {bot.user}")
-    print("📡 Intents de message_content:", intents.message_content)
-    await bot.change_presence(activity=discord.Game(name="👠 Administrando o glamour da Mansão das Coelhinhas ✨"))
+    print("📡 Intents ativas:")
+    print(f"  - message_content: {intents.message_content}")
+    print(f"  - members: {intents.members}")
+    print(f"  - guilds: {intents.guilds}")
+    print("📜 Comandos carregados:", [c.name for c in bot.commands])
+
+    await bot.change_presence(
+        activity=discord.Game(
+            name="👠 Administrando o glamour da Mansão das Coelhinhas ✨"
+        )
+    )
+
     if not check_inactive_members.is_running():
         check_inactive_members.start()
         print("🕒 Loop de verificação de inatividade iniciado!")
+
 
 @bot.event
 async def on_message(message):
     if message.author.bot:
         return
+
     try:
-        # Log da mensagem recebida
         print(f"💬 Mensagem recebida de {message.author}: {message.content}")
-        # Registra a última atividade do usuário
         last_activity[message.author.id] = datetime.now(timezone.utc)
     except Exception as e:
         print(f"⚠️ Erro ao registrar atividade: {e}")
     finally:
-        # Garante que os comandos sejam processados mesmo se houver erro acima
         try:
             await bot.process_commands(message)
         except Exception as e:
             print(f"⚠️ Erro ao processar comandos: {e}")
-
+            traceback.print_exception(type(e), e, e.__traceback__)
 
 # ========= TAREFA DE INATIVIDADE =========
 @tasks.loop(hours=1)
@@ -73,14 +83,20 @@ async def check_inactive_members():
                             "Volte para bater papo, rir e se divertir com a gente!\n"
                             "Tem muita fofura e novidades esperando por você ✨"
                         ),
-                        color=discord.Color.from_rgb(255, 192, 203)
+                        color=discord.Color.from_rgb(255, 192, 203),
                     )
-                    embed.set_image(url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif")
-                    embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
+                    embed.set_image(
+                        url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif"
+                    )
+                    embed.set_footer(
+                        text="Cada coelhinha faz a mansão mais especial 💖"
+                    )
                     await dm.send(embed=embed)
                     print(f"📨 Enviado convite de retorno para {member.name}")
                 except discord.Forbidden:
-                    print(f"❌ Não consegui enviar DM para {member.name} (mensagens bloqueadas).")
+                    print(
+                        f"❌ Não consegui enviar DM para {member.name} (mensagens bloqueadas)."
+                    )
                 except Exception as e:
                     print(f"⚠️ Erro ao enviar DM para {member.name}: {e}")
 
@@ -105,7 +121,7 @@ async def testar_dm(ctx, member: discord.Member):
                 "Volte para bater papo, rir e se divertir com a gente!\n"
                 "Tem muita fofura e novidades esperando por você ✨"
             ),
-            color=discord.Color.from_rgb(255, 192, 203)
+            color=discord.Color.from_rgb(255, 192, 203),
         )
         embed.set_image(url="https://c.tenor.com/xH5-4j7nLh8AAAAd/tenor.gif")
         embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
@@ -113,9 +129,10 @@ async def testar_dm(ctx, member: discord.Member):
         await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
     except Exception as e:
         print(f"⚠️ Erro no comando !testar_dm: {e}")
+        traceback.print_exception(type(e), e, e.__traceback__)
         await ctx.send(f"❌ Ocorreu um erro ao enviar a DM: {e}")
 
-# Wikipédia
+# ========= WIKIPÉDIA =========
 wikipedia.set_lang("pt")
 
 @bot.command(name="wiki")
@@ -127,20 +144,26 @@ async def wiki(ctx, *, termo: str):
         embed = discord.Embed(
             title=f"📘 Resultado da Wikipédia: {pagina.title}",
             description=resumo,
-            color=discord.Color.blurple()
+            color=discord.Color.blurple(),
         )
         embed.add_field(name="🔗 Leia mais:", value=pagina.url, inline=False)
-        embed.set_footer(text="Fonte: Wikipédia", icon_url="https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png")
+        embed.set_footer(
+            text="Fonte: Wikipédia",
+            icon_url="https://upload.wikimedia.org/wikipedia/commons/6/63/Wikipedia-logo.png",
+        )
         await ctx.send(embed=embed)
     except wikipedia.exceptions.DisambiguationError as e:
-        await ctx.send(f"⚠️ O termo **{termo}** é ambíguo. Tente ser mais específico!\nExemplos: {', '.join(e.options[:5])}")
+        await ctx.send(
+            f"⚠️ O termo **{termo}** é ambíguo. Tente ser mais específico!\nExemplos: {', '.join(e.options[:5])}"
+        )
     except wikipedia.exceptions.PageError:
         await ctx.send(f"❌ Não encontrei resultados para **{termo}**.")
     except Exception as err:
         print(f"⚠️ Erro no comando !wiki: {err}")
+        traceback.print_exception(type(err), err, err.__traceback__)
         await ctx.send(f"⚠️ Ocorreu um erro ao pesquisar: {err}")
 
-# Moderação
+# ========= MODERAÇÃO =========
 @bot.command(name="clear")
 @commands.has_permissions(manage_messages=True)
 async def clear(ctx, amount: int = 5):
@@ -166,6 +189,7 @@ async def ban(ctx, member: discord.Member, *, reason=None):
 @bot.event
 async def on_command_error(ctx, error):
     print(f"❌ Erro detectado: {error}")
+    traceback.print_exception(type(error), error, error.__traceback__)
     if isinstance(error, commands.MissingPermissions):
         await ctx.send("🚫 Você não tem permissão para usar este comando.")
     elif isinstance(error, commands.MissingRequiredArgument):
