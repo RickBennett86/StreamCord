@@ -34,14 +34,20 @@ async def on_ready():
 async def on_message(message):
     if message.author.bot:
         return
-    # Log para depuração
-    print(f"💬 Mensagem recebida de {message.author}: {message.content}")
     try:
+        # Log da mensagem recebida
+        print(f"💬 Mensagem recebida de {message.author}: {message.content}")
+        # Registra a última atividade do usuário
         last_activity[message.author.id] = datetime.now(timezone.utc)
     except Exception as e:
         print(f"⚠️ Erro ao registrar atividade: {e}")
-    # MUITO IMPORTANTE: processar comandos
-    await bot.process_commands(message)
+    finally:
+        # Garante que os comandos sejam processados mesmo se houver erro acima
+        try:
+            await bot.process_commands(message)
+        except Exception as e:
+            print(f"⚠️ Erro ao processar comandos: {e}")
+
 
 # ========= TAREFA DE INATIVIDADE =========
 @tasks.loop(hours=1)
