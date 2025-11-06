@@ -1,3 +1,4 @@
+import aiohttp
 import streamlit as st
 import threading
 import discord
@@ -26,16 +27,23 @@ bot = discord.Client(intents=intents)
 async def on_ready():
     print(f"✅ Bot conectado como {bot.user}")
 
-# Função para enviar mensagem
-async def send_embed():
-    channel = bot.get_channel(int(channel_id))
-    if channel:
-        embed = discord.Embed(title=title, description=description, color=int(color[1:], 16))
-        if image_url:
-            embed.set_image(url=image_url)
-        await channel.send(embed=embed)
+# Função para enviar embed via Webhook
+async def send_webhook():
+    try:
+        async with aiohttp.ClientSession() as session:
+            webhook = discord.Webhook.from_url(webhook_url, session=session)
+            embed = discord.Embed(
+                title=title,
+                description=description,
+                color=int(color[1:], 16)
+            )
+            if image_url:
+                embed.set_image(url=image_url)
+            await webhook.send(embed=embed, username="Painel do Bot")
         return True
-    return False
+    except Exception as e:
+        st.error(f"❌ Erro ao enviar: {e}")
+        return False
 
 # Roda o bot em thread paralela
 def run_bot():
