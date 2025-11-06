@@ -8,7 +8,7 @@ import os
 TOKEN = os.getenv("DISCORD_TOKEN")
 
 # Configura Streamlit
-st.set_page_config(page_title="Painel do Bot", page_icon="💬", layout="centered")
+st.set_page_config(page_title="𝕯𝖆𝖒𝖆 𝖉𝖆 𝕸𝖆𝖓𝖘𝖆̃𝖔 ♡", page_icon="💬", layout="centered")
 st.title("💬 Painel de Mensagens do Bot Discord")
 
 # Campos de entrada
