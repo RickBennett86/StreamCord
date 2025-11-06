@@ -55,12 +55,13 @@ threading.Thread(target=run_bot, daemon=True).start()
 if st.button("🚀 Enviar Mensagem"):
     async def main():
         try:
-            result = await send_embed()
+            result = await send_webhook()
             if result:
                 st.success("✅ Mensagem enviada com sucesso!")
             else:
-                st.error("❌ Canal não encontrado ou bot não está pronto!")
+                st.error("❌ Erro ao enviar a mensagem.")
         except Exception as e:
             st.error(f"❌ Erro: {e}")
 
     asyncio.run(main())
+
