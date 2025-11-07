@@ -33,7 +33,7 @@ async def on_ready():
 
     await bot.change_presence(
         activity=discord.Game(
-            name="👠 Administrando o glamour da Mansão das Coelhinhas ✨"
+            name="Administrando o servidor ✨"
         )
     )
 
@@ -76,20 +76,20 @@ async def check_inactive_members():
                 try:
                     dm = await member.create_dm()
                     embed = discord.Embed(
-                        title="🌸 Olá, Coelhinha! Sentimos sua falta!",
+                        title="Olá, sentimos sua falta!",
                         description=(
-                            f"Olá, **{member.name}**! 🐰💖\n\n"
-                            "A **Mansão das Coelhinhas** não é a mesma sem você 😢\n"
+                            f"Olá, **{member.name}**!\n\n"
+                            "O **Servidor** não é o mesmo sem você 😢\n"
                             "Volte para bater papo, rir e se divertir com a gente!\n"
-                            "Tem muita fofura e novidades esperando por você ✨"
+                            "Tem muita novidade esperando por você ✨"
                         ),
                         color=discord.Color.from_rgb(255, 192, 203),
                     )
                     embed.set_image(
-                        url="https://media1.tenor.com/m/xH5-4j7nLh8AAAAd/regina-george.gif"
+                        url="https://media1.tenor.com/m/iCqG_iT-h48AAAAC/bills-ugh.gif"
                     )
                     embed.set_footer(
-                        text="Cada coelhinha faz a mansão mais especial 💖"
+                        text="Cada integrante faz o servidor mais especial"
                     )
                     await dm.send(embed=embed)
                     print(f"📨 Enviado convite de retorno para {member.name}")
@@ -114,17 +114,21 @@ async def testar_dm(ctx, member: discord.Member):
     try:
         dm = await member.create_dm()
         embed = discord.Embed(
-            title="🌸 Olá, Coelhinha! Sentimos sua falta!",
+            title="Olá, sentimos sua falta!",
             description=(
-                f"Olá, **{member.name}**! 🐰💖\n\n"
-                "A **Mansão das Coelhinhas** não é a mesma sem você 😢\n"
+                f"Olá, **{member.name}**!\n\n"
+                "O **Servidor** não é o mesmo sem você 😢\n"
                 "Volte para bater papo, rir e se divertir com a gente!\n"
-                "Tem muita fofura e novidades esperando por você ✨"
+                "Tem muita novidade esperando por você ✨"
             ),
             color=discord.Color.from_rgb(255, 192, 203),
         )
-        embed.set_image(url="https://c.tenor.com/xH5-4j7nLh8AAAAd/tenor.gif")
-        embed.set_footer(text="Cada coelhinha faz a mansão mais especial 💖")
+        embed.set_image(
+            url="https://media1.tenor.com/m/iCqG_iT-h48AAAAC/bills-ugh.gif"
+        )
+        embed.set_footer(
+            text="Cada integrante faz o servidor mais especial"
+        )
         await dm.send(embed=embed)
         await ctx.send(f"📨 Mensagem de teste enviada para {member.mention} com sucesso!")
     except Exception as e:
@@ -174,9 +178,9 @@ async def clear(ctx, amount: int = 5):
 @bot.command(name="kick")
 @commands.has_permissions(kick_members=True)
 async def kick(ctx, member: discord.Member, *, reason=None):
-    print(f"👢 Comando !kick usado em {member}")
+    print(f"🤛 Comando !kick usado em {member}")
     await member.kick(reason=reason)
-    await ctx.send(f"👢 {member.mention} foi expulso! Motivo: {reason or 'não especificado'}")
+    await ctx.send(f"🤛 {member.mention} foi expulso! Motivo: {reason or 'não especificado'}")
 
 @bot.command(name="ban")
 @commands.has_permissions(ban_members=True)
